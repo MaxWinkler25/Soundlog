@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#16291f">
+  <meta name="theme-color" content="#f6f4ec">
   <meta name="description" content="Explore the songs, artists, and albums Max has been listening to on Spotify.">
   <title>Max’s Soundlog — My listening archive</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2314311f'/%3E%3Cpath d='M7 12c5-3 13-3 18 0M9 17c3.6-2 10.4-2 14 0M12 22c2.4-1.2 5.6-1.2 8 0' stroke='%23c8f169' stroke-width='2.2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
   <script>
     // Set the saved preference before the first paint to avoid a theme flash.
     (() => {
@@ -25,48 +26,50 @@
 /*__SITE_CSS__*/</style>
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar" aria-label="Main navigation">
-      <a class="brand" href="#overview" data-action="navigate" data-view="overview" aria-label="Max’s Soundlog home">
-        <span class="brand-mark"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.8 9.1c4.6-2.6 9.8-2.6 14.4.1M6.4 12.5c3.5-1.8 7.8-1.7 11.3.2M8.2 15.9c2.4-1.1 5.2-1 7.6.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></span>
-        <span class="brand-name">soundlog<span>.</span><small class="brand-sub">MAX’S ARCHIVE</small></span>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#/" aria-label="Max’s Soundlog home">
+        <span class="brand-mark" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M3.6 9.2c5-3 11.8-3 16.8 0M5.6 13c4-2.2 8.8-2.2 12.8 0M8 16.8c2.4-1.2 5.6-1.2 8 0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+        <span class="brand-name">soundlog<span>.</span></span>
+        <span class="preview-badge" id="preview-badge" hidden></span>
       </a>
-      <div class="side-label">Max&#39;s Library</div>
-      <nav class="sidebar-nav" id="sidebar-nav"></nav>
-    </aside>
-    <main class="main-shell">
-      <header class="topbar">
-        <div class="topbar-right">
-          <div class="range-control" title="Last 7 and 30 days are measured from the latest recorded date.">
-            <span class="sr-only">Date range</span>
-            <select id="range-select" aria-label="Filter by date range">
-              <option value="all">All dates</option>
-              <option value="7">Last 7 days</option>
-              <option value="30">Last 30 days</option>
-              <option value="month">Latest month</option>
-            </select>
-          </div>
-          <div class="theme-control" title="Choose light, dark, or follow your device">
-            <span class="sr-only">Color theme</span>
-            <select id="theme-select" aria-label="Color theme">
-              <option value="system">System</option>
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
-            </select>
-          </div>
-          <div class="language-control" title="Choose a language">
-            <span class="sr-only">Language</span>
-            <select id="language-select" aria-label="Language">
-              <option value="en">English</option>
-              <option value="de">Deutsch</option>
-            </select>
-          </div>
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation"></nav>
+      <div class="header-tools">
+        <div class="control">
+          <select id="range-select" aria-label="Filter by date range" title="Ranges are measured from the latest recorded date.">
+            <option value="all">All dates</option>
+            <option value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="month">Latest month</option>
+          </select>
+          <span class="chevron" aria-hidden="true"></span>
         </div>
-      </header>
-      <div id="page-content" class="page-content" aria-live="polite"><div class="empty-state"><strong>Loading Max’s listening archive…</strong></div></div>
-    </main>
-  </div>
-  <dialog id="detail-dialog" class="modal large" aria-label="Listening details"><div id="detail-content"></div></dialog>
+        <div class="control">
+          <select id="theme-select" aria-label="Color theme">
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+          <span class="chevron" aria-hidden="true"></span>
+        </div>
+        <div class="control">
+          <select id="language-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="de">Deutsch</option>
+          </select>
+          <span class="chevron" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main id="main-content" class="page" tabindex="-1">
+    <div id="page-content" class="page-content">
+      <div class="boot"><span class="boot-mark" aria-hidden="true"></span><p>Loading Max’s listening archive…</p></div>
+    </div>
+  </main>
+  <footer class="site-footer" id="site-footer"></footer>
+  <dialog id="detail-dialog" class="dialog" aria-label="Listening details"></dialog>
   <script type="application/json" id="embedded-data">/*__EMBEDDED_JSON__*/</script>
   <script type="application/json" id="cached-covers">/*__COVERS_JSON__*/</script>
   <script>/*__APP_JS__*/</script>

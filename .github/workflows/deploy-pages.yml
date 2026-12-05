@@ -39,11 +39,17 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Build main site
-        run: python build.py
+        run: |
+          python build.py || {
+            echo "::warning::main data.json could not be built; deploying the checked-in index.html."
+          }
         working-directory: main-src
 
       - name: Build WIP preview
-        run: python build.py
+        run: |
+          python build.py || {
+            echo "::warning::WIP data.json could not be built; deploying the checked-in index.html."
+          }
         working-directory: wip-src
 
       - name: Assemble the Pages artifact
