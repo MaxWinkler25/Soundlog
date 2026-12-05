@@ -748,10 +748,20 @@
     const dialog = $('detail-dialog');
     if (dialog.open) dialog.close();
   }
+  function restoreFocus() {
+    if (lastFocus && lastFocus.isConnected && lastFocus !== document.body) { lastFocus.focus({ preventScroll: true }); return; }
+    // Deep links render before the dialog opens, so the original trigger is gone; use the view heading.
+    const heading = document.querySelector('#page-content h1');
+    if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); }
+  }
 
   function itemDialog(type, key) {
     const item = state.derived[type]?.find(row => row.key === key);
-    if (!item) { if (state.dialog) closeDialog(); return; }
+    if (!item) {
+      if (state.dialog) closeDialog();
+      history.replaceState(null, '', viewHash(state.view));
+      return;
+    }
     const name = shown(item.name, item.key);
     const category = tr({ tracks: 'itemTrack', artists: 'itemArtist', albums: 'itemAlbum' }[type]);
     const link = spotifyLink(item);
@@ -788,7 +798,11 @@
   }
 
   function dayDialog(date) {
-    if (!validDate(date) || !isObj(state.data[date])) { if (state.dialog) closeDialog(); return; }
+    if (!validDate(date) || !isObj(state.data[date])) {
+      if (state.dialog) closeDialog();
+      history.replaceState(null, '', viewHash(state.view));
+      return;
+    }
     const day = dayInfo({ date, raw: state.data[date] });
     const tracks = Object.entries(isObj(state.data[date].tracks) ? state.data[date].tracks : {})
       .map(([key, raw]) => ({ key, raw, count: posNumber(raw.count) ?? 0 }))
@@ -827,7 +841,11 @@
     if (titles[segment]) return { view: segment };
     if (segment === 'story' && IS_WIP) return { story: true };
     const itemTypes = { track: ['tracks', 'tracks'], artist: ['artists', 'artists'], album: ['albums', 'albums'] };
-    if (itemTypes[segment] && rest) return { view: itemTypes[segment][0], item: { type: itemTypes[segment][1], key: decodeURIComponent(rest) } };
+    if (itemTypes[segment] && rest) {
+      let key;
+      try { key = decodeURIComponent(rest); } catch (_) { return { view: 'overview', invalid: true }; }
+      return { view: itemTypes[segment][0], item: { type: itemTypes[segment][1], key } };
+    }
     if (segment === 'day' && validDate(rest)) return { view: 'history', day: rest };
     return { view: 'overview' };
   }
@@ -836,7 +854,7 @@
     const items = [['overview', 'navOverview'], ['tracks', 'navTracks'], ['artists', 'navArtists'], ['albums', 'navAlbums'], ['history', 'navHistory']];
     $('main-nav').innerHTML = items.map(([view, key]) => {
       let active = state.view === view;
-      return `<a class="nav-link" href="${view === 'story' ? '#/story' : viewHash(view)}" title="${esc(tr(key))}"${active ? ' aria-current="page"' : ''}>${icon(view === 'story' ? 'story' : view, 16)}<span>${esc(tr(key))}</span></a>`;
+      return `<a class="nav-link" href="${viewHash(view)}" title="${esc(tr(key))}"${active ? ' aria-current="page"' : ''}>${icon(view, 16)}<span>${esc(tr(key))}</span></a>`;
     }).join('');
   }
 
@@ -898,6 +916,7 @@
   function applyRoute({ fromHash = true } = {}) {
     const route = parseRoute();
     if (!route) return;
+    if (route.invalid) history.replaceState(null, '', viewHash(route.view));
     const changed = state.view !== route.view;
     if (changed) {
       state.view = route.view;
@@ -1015,7 +1034,7 @@
       document.title = viewTitle(state.view);
       const route = parseRoute();
       if (route && (route.item || route.day)) history.replaceState(null, '', viewHash(route.view));
-      if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
+      restoreFocus();
     });
     document.addEventListener('error', event => {
       if (event.target.tagName !== 'IMG') return;
