@@ -752,10 +752,20 @@
     const dialog = $('detail-dialog');
     if (dialog.open) dialog.close();
   }
+  function restoreFocus() {
+    if (lastFocus && lastFocus.isConnected && lastFocus !== document.body) { lastFocus.focus({ preventScroll: true }); return; }
+    // Deep links render before the dialog opens, so the original trigger is gone; use the view heading.
+    const heading = document.querySelector('#page-content h1');
+    if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); }
+  }
 
   function itemDialog(type, key) {
     const item = state.derived[type]?.find(row => row.key === key);
-    if (!item) { if (state.dialog) closeDialog(); return; }
+    if (!item) {
+      if (state.dialog) closeDialog();
+      history.replaceState(null, '', viewHash(state.view));
+      return;
+    }
     const name = shown(item.name, item.key);
     const category = tr({ tracks: 'itemTrack', artists: 'itemArtist', albums: 'itemAlbum' }[type]);
     const link = spotifyLink(item);
@@ -792,7 +802,11 @@
   }
 
   function dayDialog(date) {
-    if (!validDate(date) || !isObj(state.data[date])) { if (state.dialog) closeDialog(); return; }
+    if (!validDate(date) || !isObj(state.data[date])) {
+      if (state.dialog) closeDialog();
+      history.replaceState(null, '', viewHash(state.view));
+      return;
+    }
     const day = dayInfo({ date, raw: state.data[date] });
     const tracks = Object.entries(isObj(state.data[date].tracks) ? state.data[date].tracks : {})
       .map(([key, raw]) => ({ key, raw, count: posNumber(raw.count) ?? 0 }))
@@ -819,15 +833,21 @@
 
   /* ---------- WIP-only: preview gate and story ---------- */
   /* @wip-start */
+  function setBackgroundInert(inert) {
+    for (const element of document.querySelectorAll('.site-header, #main-content, .site-footer')) element.inert = inert;
+  }
   function previewGate() {
     try { if (sessionStorage.getItem(WIP_SESSION_KEY) === '1') return Promise.resolve(true); } catch (_) {}
     return new Promise(resolve => {
       const gate = document.createElement('div');
       gate.className = 'gate';
+      gate.setAttribute('role', 'dialog');
+      gate.setAttribute('aria-modal', 'true');
+      gate.setAttribute('aria-labelledby', 'gate-title');
       gate.innerHTML = `<div class="gate-card">
         <div class="gate-brand"><span class="brand-mark" aria-hidden="true">${icon('spark', 19)}</span><span class="gate-name">soundlog<span>.</span></span></div>
         <div class="gate-kicker">${trh('previewKicker')}</div>
-        <h1 class="gate-title">${trh('previewTitle')}</h1>
+        <h1 class="gate-title" id="gate-title">${trh('previewTitle')}</h1>
         <p class="gate-copy">${trh('previewCopy')}</p>
         <form class="gate-form" novalidate>
           <label class="gate-label" for="gate-password">${trh('previewLabel')}</label>
@@ -839,6 +859,7 @@
       </div>`;
       document.body.appendChild(gate);
       document.body.classList.add('gate-open');
+      setBackgroundInert(true);
       const form = gate.querySelector('form'), input = gate.querySelector('input'), error = gate.querySelector('.gate-error');
       setTimeout(() => input.focus(), 40);
       form.addEventListener('submit', event => {
@@ -847,6 +868,7 @@
           try { sessionStorage.setItem(WIP_SESSION_KEY, '1'); } catch (_) {}
           gate.remove();
           document.body.classList.remove('gate-open');
+          setBackgroundInert(false);
           resolve(true);
           return;
         }
@@ -953,6 +975,7 @@
   function openStory() {
     if (!storySlides().length) { history.replaceState(null, '', viewHash(state.view)); return; }
     closeDialog();
+    setBackgroundInert(true);
     let host = $('story');
     if (!host) {
       host = document.createElement('div');
@@ -981,10 +1004,15 @@
     host.hidden = true;
     document.body.classList.remove('story-open');
     storyOpen = false;
+    setBackgroundInert(false);
     renderNav();
     document.title = viewTitle(state.view);
     if (updateHash && location.hash === '#/story') history.replaceState(null, '', viewHash(state.view));
-    if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
+    if (updateHash) {
+      const trigger = document.querySelector('.nav-link[href="#/story"]');
+      if (trigger) trigger.focus({ preventScroll: true });
+      else restoreFocus();
+    }
   }
   /* @wip-end */
 
@@ -1000,7 +1028,11 @@
     if (titles[segment]) return { view: segment };
     if (segment === 'story' && IS_WIP) return { story: true };
     const itemTypes = { track: ['tracks', 'tracks'], artist: ['artists', 'artists'], album: ['albums', 'albums'] };
-    if (itemTypes[segment] && rest) return { view: itemTypes[segment][0], item: { type: itemTypes[segment][1], key: decodeURIComponent(rest) } };
+    if (itemTypes[segment] && rest) {
+      let key;
+      try { key = decodeURIComponent(rest); } catch (_) { return { view: 'overview', invalid: true }; }
+      return { view: itemTypes[segment][0], item: { type: itemTypes[segment][1], key } };
+    }
     if (segment === 'day' && validDate(rest)) return { view: 'history', day: rest };
     return { view: 'overview' };
   }
@@ -1081,6 +1113,7 @@
   function applyRoute({ fromHash = true } = {}) {
     const route = parseRoute();
     if (!route) return;
+    if (route.invalid) history.replaceState(null, '', viewHash(route.view));
     /* @wip-start */
     if (route.story) { openStory(); return; }
     closeStory(false);
@@ -1219,7 +1252,7 @@
       document.title = viewTitle(state.view);
       const route = parseRoute();
       if (route && (route.item || route.day)) history.replaceState(null, '', viewHash(route.view));
-      if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
+      restoreFocus();
     });
     document.addEventListener('error', event => {
       if (event.target.tagName !== 'IMG') return;

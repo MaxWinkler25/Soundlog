@@ -4,7 +4,7 @@
 /* ---------- Tokens ---------- */
 :root{
   --paper:#f6f4ec;--paper-2:#efedE1;--card:#fffdf7;--card-soft:#faf8f0;
-  --ink:#17231a;--ink-2:#37463a;--muted:#6c796b;--faint:#96a093;
+  --ink:#17231a;--ink-2:#37463a;--muted:#5c6a5c;--faint:#626f62;
   --line:#e4e3d5;--line-strong:#d2d4c2;
   --forest:#14311f;--forest-2:#1d432a;--forest-3:#275638;
   --lime:#c8f169;--lime-soft:#e9f8c6;--green:#4f7d2b;--green-ink:#3d6420;
@@ -45,7 +45,8 @@ input,select{font:inherit}
 a{color:inherit}
 img{max-width:100%}
 ::selection{background:var(--lime);color:#182a1a}
-:focus-visible{outline:3px solid #8ab84a;outline-offset:3px}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+html[data-theme="dark"] :focus-visible{outline-color:var(--lime)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .skip-link{
   position:fixed;left:14px;top:-60px;z-index:100;padding:10px 16px;border-radius:9px;
@@ -100,7 +101,7 @@ html[data-theme="dark"] .nav-link[aria-current="page"] svg{color:#182a18}
   border-right:1.6px solid var(--faint);border-bottom:1.6px solid var(--faint);
   transform:translateY(-70%) rotate(45deg)
 }
-.control:focus-within{outline:3px solid #8ab84a;outline-offset:2px}
+.control:focus-within{outline:3px solid var(--green);outline-offset:2px}
 /* ---------- Page frame ---------- */
 .page{display:block}
 .page-content{max-width:var(--wrap);margin:0 auto;padding:0 26px 70px;min-height:60vh}
@@ -220,13 +221,13 @@ html[data-theme="dark"] .day-cell.is-latest{box-shadow:inset 0 0 0 2px var(--lim
 /* ---------- Highlights ---------- */
 .highlights{padding:8px 22px;display:flex;flex-direction:column;justify-content:space-between;height:100%}
 .highlight{
-  display:block;width:100%;padding:13px 0;border:0;border-top:1px solid var(--line);
+  display:block;width:100%;min-width:0;padding:13px 0;border:0;border-top:1px solid var(--line);
   background:none;text-align:left;color:inherit;text-decoration:none
 }
 .highlight:first-child{border-top:0;padding-top:6px}
 .highlight:last-child{padding-bottom:6px}
 .highlight-label{display:block;font-size:8.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--green-ink)}
-.highlight-value{display:block;margin-top:4px;font-size:15px;font-weight:750;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.highlight-value{display:block;max-width:100%;margin-top:4px;font-size:15px;font-weight:750;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .highlight-meta{display:block;margin-top:2px;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 a.highlight:hover .highlight-value,button.highlight:hover .highlight-value{color:var(--green-ink)}
 /* ---------- Covers ---------- */
@@ -520,7 +521,7 @@ body.gate-open{overflow:hidden}
   width:100%;height:45px;padding:0 13px;border:1px solid var(--line-strong);border-radius:9px;
   background:var(--card-soft);color:var(--ink);font-size:16px;letter-spacing:3px
 }
-.gate-input:focus{outline:3px solid #8ab84a;outline-offset:2px}
+.gate-input:focus{outline:3px solid var(--green);outline-offset:2px}
 .gate-button{width:100%;height:43px;margin-top:12px;border:0;border-radius:9px;background:var(--forest);color:#f3fbe8;font-size:12.5px;font-weight:800}
 .gate-button:hover{background:var(--forest-3)}
 html[data-theme="dark"] .gate-button{background:var(--lime);color:#152712}
@@ -597,7 +598,7 @@ body.story-open{overflow:hidden}
   .artist-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .album-grid,.shelf{grid-template-columns:repeat(4,minmax(0,1fr))}
   .highlight{padding:10px 0}
-  .highlights{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;padding:2px 20px}
+  .highlights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;padding:2px 20px}
   .highlight:nth-child(2){border-top:0}
   .highlight:nth-child(3){padding-top:6px}
 }
@@ -698,6 +699,8 @@ body.story-open{overflow:hidden}
   .summary-value{font-size:22px}
   .summary-label{font-size:8px;letter-spacing:1.2px}
   .summary-caption{font-size:10px}
+  .highlights{grid-template-columns:1fr;padding:2px 16px}
+  .highlight:nth-child(2){border-top:1px solid var(--line);padding-top:10px}
   .day-cell{font-size:8px}
 }
 /* ---------- Print & motion ---------- */

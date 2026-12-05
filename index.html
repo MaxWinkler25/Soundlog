@@ -32,7 +32,7 @@
 /* ---------- Tokens ---------- */
 :root{
   --paper:#f6f4ec;--paper-2:#efedE1;--card:#fffdf7;--card-soft:#faf8f0;
-  --ink:#17231a;--ink-2:#37463a;--muted:#6c796b;--faint:#96a093;
+  --ink:#17231a;--ink-2:#37463a;--muted:#5c6a5c;--faint:#626f62;
   --line:#e4e3d5;--line-strong:#d2d4c2;
   --forest:#14311f;--forest-2:#1d432a;--forest-3:#275638;
   --lime:#c8f169;--lime-soft:#e9f8c6;--green:#4f7d2b;--green-ink:#3d6420;
@@ -73,7 +73,8 @@ input,select{font:inherit}
 a{color:inherit}
 img{max-width:100%}
 ::selection{background:var(--lime);color:#182a1a}
-:focus-visible{outline:3px solid #8ab84a;outline-offset:3px}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+html[data-theme="dark"] :focus-visible{outline-color:var(--lime)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .skip-link{
   position:fixed;left:14px;top:-60px;z-index:100;padding:10px 16px;border-radius:9px;
@@ -128,7 +129,7 @@ html[data-theme="dark"] .nav-link[aria-current="page"] svg{color:#182a18}
   border-right:1.6px solid var(--faint);border-bottom:1.6px solid var(--faint);
   transform:translateY(-70%) rotate(45deg)
 }
-.control:focus-within{outline:3px solid #8ab84a;outline-offset:2px}
+.control:focus-within{outline:3px solid var(--green);outline-offset:2px}
 /* ---------- Page frame ---------- */
 .page{display:block}
 .page-content{max-width:var(--wrap);margin:0 auto;padding:0 26px 70px;min-height:60vh}
@@ -248,13 +249,13 @@ html[data-theme="dark"] .day-cell.is-latest{box-shadow:inset 0 0 0 2px var(--lim
 /* ---------- Highlights ---------- */
 .highlights{padding:8px 22px;display:flex;flex-direction:column;justify-content:space-between;height:100%}
 .highlight{
-  display:block;width:100%;padding:13px 0;border:0;border-top:1px solid var(--line);
+  display:block;width:100%;min-width:0;padding:13px 0;border:0;border-top:1px solid var(--line);
   background:none;text-align:left;color:inherit;text-decoration:none
 }
 .highlight:first-child{border-top:0;padding-top:6px}
 .highlight:last-child{padding-bottom:6px}
 .highlight-label{display:block;font-size:8.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--green-ink)}
-.highlight-value{display:block;margin-top:4px;font-size:15px;font-weight:750;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.highlight-value{display:block;max-width:100%;margin-top:4px;font-size:15px;font-weight:750;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .highlight-meta{display:block;margin-top:2px;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 a.highlight:hover .highlight-value,button.highlight:hover .highlight-value{color:var(--green-ink)}
 /* ---------- Covers ---------- */
@@ -548,7 +549,7 @@ body.gate-open{overflow:hidden}
   width:100%;height:45px;padding:0 13px;border:1px solid var(--line-strong);border-radius:9px;
   background:var(--card-soft);color:var(--ink);font-size:16px;letter-spacing:3px
 }
-.gate-input:focus{outline:3px solid #8ab84a;outline-offset:2px}
+.gate-input:focus{outline:3px solid var(--green);outline-offset:2px}
 .gate-button{width:100%;height:43px;margin-top:12px;border:0;border-radius:9px;background:var(--forest);color:#f3fbe8;font-size:12.5px;font-weight:800}
 .gate-button:hover{background:var(--forest-3)}
 html[data-theme="dark"] .gate-button{background:var(--lime);color:#152712}
@@ -625,7 +626,7 @@ body.story-open{overflow:hidden}
   .artist-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .album-grid,.shelf{grid-template-columns:repeat(4,minmax(0,1fr))}
   .highlight{padding:10px 0}
-  .highlights{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;padding:2px 20px}
+  .highlights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;padding:2px 20px}
   .highlight:nth-child(2){border-top:0}
   .highlight:nth-child(3){padding-top:6px}
 }
@@ -726,6 +727,8 @@ body.story-open{overflow:hidden}
   .summary-value{font-size:22px}
   .summary-label{font-size:8px;letter-spacing:1.2px}
   .summary-caption{font-size:10px}
+  .highlights{grid-template-columns:1fr;padding:2px 16px}
+  .highlight:nth-child(2){border-top:1px solid var(--line);padding-top:10px}
   .day-cell{font-size:8px}
 }
 /* ---------- Print & motion ---------- */
@@ -1536,10 +1539,20 @@ body.story-open{overflow:hidden}
     const dialog = $('detail-dialog');
     if (dialog.open) dialog.close();
   }
+  function restoreFocus() {
+    if (lastFocus && lastFocus.isConnected && lastFocus !== document.body) { lastFocus.focus({ preventScroll: true }); return; }
+    // Deep links render before the dialog opens, so the original trigger is gone; use the view heading.
+    const heading = document.querySelector('#page-content h1');
+    if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); }
+  }
 
   function itemDialog(type, key) {
     const item = state.derived[type]?.find(row => row.key === key);
-    if (!item) { if (state.dialog) closeDialog(); return; }
+    if (!item) {
+      if (state.dialog) closeDialog();
+      history.replaceState(null, '', viewHash(state.view));
+      return;
+    }
     const name = shown(item.name, item.key);
     const category = tr({ tracks: 'itemTrack', artists: 'itemArtist', albums: 'itemAlbum' }[type]);
     const link = spotifyLink(item);
@@ -1576,7 +1589,11 @@ body.story-open{overflow:hidden}
   }
 
   function dayDialog(date) {
-    if (!validDate(date) || !isObj(state.data[date])) { if (state.dialog) closeDialog(); return; }
+    if (!validDate(date) || !isObj(state.data[date])) {
+      if (state.dialog) closeDialog();
+      history.replaceState(null, '', viewHash(state.view));
+      return;
+    }
     const day = dayInfo({ date, raw: state.data[date] });
     const tracks = Object.entries(isObj(state.data[date].tracks) ? state.data[date].tracks : {})
       .map(([key, raw]) => ({ key, raw, count: posNumber(raw.count) ?? 0 }))
@@ -1603,15 +1620,21 @@ body.story-open{overflow:hidden}
 
   /* ---------- WIP-only: preview gate and story ---------- */
   /* @wip-start */
+  function setBackgroundInert(inert) {
+    for (const element of document.querySelectorAll('.site-header, #main-content, .site-footer')) element.inert = inert;
+  }
   function previewGate() {
     try { if (sessionStorage.getItem(WIP_SESSION_KEY) === '1') return Promise.resolve(true); } catch (_) {}
     return new Promise(resolve => {
       const gate = document.createElement('div');
       gate.className = 'gate';
+      gate.setAttribute('role', 'dialog');
+      gate.setAttribute('aria-modal', 'true');
+      gate.setAttribute('aria-labelledby', 'gate-title');
       gate.innerHTML = `<div class="gate-card">
         <div class="gate-brand"><span class="brand-mark" aria-hidden="true">${icon('spark', 19)}</span><span class="gate-name">soundlog<span>.</span></span></div>
         <div class="gate-kicker">${trh('previewKicker')}</div>
-        <h1 class="gate-title">${trh('previewTitle')}</h1>
+        <h1 class="gate-title" id="gate-title">${trh('previewTitle')}</h1>
         <p class="gate-copy">${trh('previewCopy')}</p>
         <form class="gate-form" novalidate>
           <label class="gate-label" for="gate-password">${trh('previewLabel')}</label>
@@ -1623,6 +1646,7 @@ body.story-open{overflow:hidden}
       </div>`;
       document.body.appendChild(gate);
       document.body.classList.add('gate-open');
+      setBackgroundInert(true);
       const form = gate.querySelector('form'), input = gate.querySelector('input'), error = gate.querySelector('.gate-error');
       setTimeout(() => input.focus(), 40);
       form.addEventListener('submit', event => {
@@ -1631,6 +1655,7 @@ body.story-open{overflow:hidden}
           try { sessionStorage.setItem(WIP_SESSION_KEY, '1'); } catch (_) {}
           gate.remove();
           document.body.classList.remove('gate-open');
+          setBackgroundInert(false);
           resolve(true);
           return;
         }
@@ -1737,6 +1762,7 @@ body.story-open{overflow:hidden}
   function openStory() {
     if (!storySlides().length) { history.replaceState(null, '', viewHash(state.view)); return; }
     closeDialog();
+    setBackgroundInert(true);
     let host = $('story');
     if (!host) {
       host = document.createElement('div');
@@ -1765,10 +1791,15 @@ body.story-open{overflow:hidden}
     host.hidden = true;
     document.body.classList.remove('story-open');
     storyOpen = false;
+    setBackgroundInert(false);
     renderNav();
     document.title = viewTitle(state.view);
     if (updateHash && location.hash === '#/story') history.replaceState(null, '', viewHash(state.view));
-    if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
+    if (updateHash) {
+      const trigger = document.querySelector('.nav-link[href="#/story"]');
+      if (trigger) trigger.focus({ preventScroll: true });
+      else restoreFocus();
+    }
   }
   /* @wip-end */
 
@@ -1784,7 +1815,11 @@ body.story-open{overflow:hidden}
     if (titles[segment]) return { view: segment };
     if (segment === 'story' && IS_WIP) return { story: true };
     const itemTypes = { track: ['tracks', 'tracks'], artist: ['artists', 'artists'], album: ['albums', 'albums'] };
-    if (itemTypes[segment] && rest) return { view: itemTypes[segment][0], item: { type: itemTypes[segment][1], key: decodeURIComponent(rest) } };
+    if (itemTypes[segment] && rest) {
+      let key;
+      try { key = decodeURIComponent(rest); } catch (_) { return { view: 'overview', invalid: true }; }
+      return { view: itemTypes[segment][0], item: { type: itemTypes[segment][1], key } };
+    }
     if (segment === 'day' && validDate(rest)) return { view: 'history', day: rest };
     return { view: 'overview' };
   }
@@ -1865,6 +1900,7 @@ body.story-open{overflow:hidden}
   function applyRoute({ fromHash = true } = {}) {
     const route = parseRoute();
     if (!route) return;
+    if (route.invalid) history.replaceState(null, '', viewHash(route.view));
     /* @wip-start */
     if (route.story) { openStory(); return; }
     closeStory(false);
@@ -2003,7 +2039,7 @@ body.story-open{overflow:hidden}
       document.title = viewTitle(state.view);
       const route = parseRoute();
       if (route && (route.item || route.day)) history.replaceState(null, '', viewHash(route.view));
-      if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
+      restoreFocus();
     });
     document.addEventListener('error', event => {
       if (event.target.tagName !== 'IMG') return;
