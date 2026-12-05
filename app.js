@@ -95,7 +95,7 @@
       metaKey:'JSON key', metaUri:'URI', metaImage:'Image', metaLatest:'Latest entry', metaMs:'Known item time',
       dayKicker:'DAILY LOG', dayPlayback:'Playback', dayPlays:'Plays', dayTracks:'Tracks', dayArtists:'Artists',
       dayTopTracks:'What I played', dayRaw:'Original JSON for this day', exploreDay:'See all tracks from this day', noTracksDay:'No track entries for this day.',
-      scopeShowing:'Showing {date}', scopeClear:'Clear day', dismiss:'Dismiss',
+      scopeShowing:'Showing {date}', scopeOpen:'View day', scopeClear:'Clear day', dismiss:'Dismiss',
       explainKicker:'UNDERSTANDING THE DATA', explainTitle:'What do the numbers mean?', gotIt:'Got it',
       explainHtml:'<p><strong>Playback</strong> is the sum of the daily <code>playbackMs</code> values. A reported zero stays zero, even when the day has track entries.</p><p><strong>Plays</strong> are the sum of each track or episode’s <code>count</code>. Tracks, artists, and albums are grouped by their original JSON keys, not only by name.</p><p><strong>Time in log</strong> is the sum of the <code>ms</code> values stored on an item. It can differ from playback and is not used as a substitute for it.</p><p>The calendar shades each day relative to the busiest day in the selected range. Days with a reported zero stay pale; missing values are treated as unknown, not as zero.</p><p>“Last 7 days” and “Last 30 days” count back from the latest date in Max’s file, not from today.</p>',
       footerNote:'Made by Max, for friends who love music.', footerNumbers:'Numbers explained', footerData:'Data through {date}', footerDisclaimer:'Listening stats aren’t live and may not include the most recent plays.',
@@ -152,7 +152,7 @@
       metaKey:'JSON-Schlüssel', metaUri:'URI', metaImage:'Bild', metaLatest:'Neuester Eintrag', metaMs:'Bekannte Eintragsdauer',
       dayKicker:'TAGESPROTOKOLL', dayPlayback:'Hörzeit', dayPlays:'Wiedergaben', dayTracks:'Titel', dayArtists:'Künstler',
       dayTopTracks:'Was ich gehört habe', dayRaw:'Original-JSON für diesen Tag', exploreDay:'Alle Titel dieses Tages ansehen', noTracksDay:'Keine Titel für diesen Tag.',
-      scopeShowing:'Daten für {date}', scopeClear:'Tag zurücksetzen', dismiss:'Ausblenden',
+      scopeShowing:'Daten für {date}', scopeOpen:'Tag ansehen', scopeClear:'Tag zurücksetzen', dismiss:'Ausblenden',
       explainKicker:'DIE DATEN VERSTEHEN', explainTitle:'Was bedeuten die Zahlen?', gotIt:'Verstanden',
       explainHtml:'<p><strong>Hörzeit</strong> ist die Summe der täglichen <code>playbackMs</code>-Werte. Eine gemeldete Null bleibt Null, auch wenn der Tag Titel enthält.</p><p><strong>Wiedergaben</strong> sind die Summe der <code>count</code>-Werte für Titel und Folgen. Titel, Künstler und Alben werden nach ihren ursprünglichen JSON-Schlüsseln gruppiert, nicht nur nach Namen.</p><p><strong>Zeit im Archiv</strong> ist die Summe der <code>ms</code>-Werte eines Eintrags. Sie kann von der Hörzeit abweichen und ersetzt sie nicht.</p><p>Der Kalender färbt jeden Tag relativ zum lautesten Tag im gewählten Zeitraum. Gemeldete Nullen bleiben blass; fehlende Werte gelten als unbekannt, nicht als Null.</p><p>„Letzte 7 Tage“ und „Letzte 30 Tage“ zählen rückwärts ab dem neuesten Datum in Max’ Datei, nicht ab heute.</p>',
       footerNote:'Von Max – für Freunde, die Musik lieben.', footerNumbers:'Zahlen erklärt', footerData:'Daten bis {date}', footerDisclaimer:'Die Hörstatistiken sind nicht live und enthalten möglicherweise nicht die neuesten Wiedergaben.',
@@ -441,7 +441,7 @@
   }
   function scopeBanner() {
     if (!state.scope) return '';
-    return `<div class="scope-banner">${icon('calendar', 14)}<span>${trh('scopeShowing', { date: fmtLongDate(state.scope) })}</span><button type="button" data-action="clear-scope">${trh('scopeClear')}</button></div>`;
+    return `<div class="scope-banner">${icon('calendar', 14)}<span>${trh('scopeShowing', { date: fmtLongDate(state.scope) })}</span><a href="#/day/${state.scope}">${trh('scopeOpen')}</a><button type="button" data-action="clear-scope">${trh('scopeClear')}</button></div>`;
   }
   function sectionHead(title, sub, link = '') {
     return `<div class="section-head"><div class="section-titles"><h2 class="section-title">${esc(title)}</h2>${sub ? `<p class="section-sub">${esc(sub)}</p>` : ''}</div>${link || ''}</div>`;
@@ -475,7 +475,8 @@
       }
       return `<div class="month"><div class="month-name">${esc(fmtMonth(month.key))}</div><div class="month-grid" aria-label="${esc(fmtMonth(month.key))}">${weekdays().map(day => `<span class="month-weekday" aria-hidden="true">${esc(day)}</span>`).join('')}${cells}</div></div>`;
     }).join('');
-    return `<section class="panel calendar-panel"><div class="calendar-head"><div><h3 class="calendar-title">${trh('shapeTitle')}</h3><p class="calendar-sub">${trh(state.range === 'all' && !state.scope ? 'shapeSub' : 'shapeSubRange')}</p></div>${max ? `<div class="legend" aria-hidden="true"><span>${trh('legendLess')}</span><i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i><span>${trh('legendMore')}</span></div>` : ''}</div><div class="months">${months}</div></section>`;
+    const legend = max ? `<div class="legend" aria-hidden="true"><span>${trh('legendLess')}</span><i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i><span>${trh('legendMore')}</span></div>` : '';
+    return `<section class="panel calendar-panel">${legend ? `<div class="calendar-head">${legend}</div>` : ''}<div class="months">${months}</div></section>`;
   }
 
   function highlightsPanel(derived) {

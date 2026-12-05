@@ -211,7 +211,7 @@ html[data-theme="dark"] .collage a{border-color:#203025;background:linear-gradie
 .split>*{min-width:0}
 /* ---------- Calendar ---------- */
 .calendar-panel{padding:22px 24px 18px}
-.calendar-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+.calendar-head{display:flex;align-items:center;justify-content:flex-end;gap:16px;margin-bottom:18px}
 .calendar-title{font-family:var(--serif);font-style:italic;font-weight:400;font-size:22px;letter-spacing:-.35px;line-height:1.15}
 .calendar-sub{margin-top:4px;color:var(--muted);font-size:11.5px}
 .legend{display:flex;align-items:center;gap:6px;flex:none;color:var(--faint);font-size:9.5px;font-weight:700}
@@ -236,7 +236,9 @@ button.day-cell:hover{transform:scale(1.13);box-shadow:0 3px 10px -4px rgba(20,5
 .day-cell[data-level="3"]{background:var(--cal-3);color:#26360f}
 .day-cell[data-level="4"]{background:var(--cal-4);color:#f7fbe9}
 html[data-theme="dark"] .day-cell{color:#b9cbb4}
-html[data-theme="dark"] .day-cell[data-level="3"],html[data-theme="dark"] .day-cell[data-level="4"]{color:#10200f}
+html[data-theme="dark"] .day-cell[data-level="2"]{color:#dcebd6}
+html[data-theme="dark"] .day-cell[data-level="3"]{color:#081408}
+html[data-theme="dark"] .day-cell[data-level="4"]{color:#10200f}
 .day-pad{aspect-ratio:1}
 .day-cell.is-out{background:transparent;color:var(--faint);opacity:.32}
 .day-cell.is-quiet{background:var(--cal-0);color:var(--muted)}
@@ -330,7 +332,7 @@ html[data-theme="dark"] .day-card.is-latest{border-color:#4c6b3d;background:line
   display:flex;align-items:center;gap:9px;flex:1 1 300px;max-width:390px;height:40px;padding:0 12px;
   border:1px solid var(--line-strong);border-radius:10px;background:var(--card);color:var(--faint)
 }
-.search:focus-within{outline:3px solid #8ab84a;outline-offset:2px}
+.search:focus-within{outline:3px solid var(--green);outline-offset:2px}
 .search input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font-size:12.5px;outline:0}
 .search input::placeholder{color:var(--faint)}
 .tool-sort{display:flex;align-items:center;gap:8px;margin-left:auto}
@@ -441,8 +443,8 @@ html[data-theme="dark"] .banner{border-color:#5a4d2a;background:#2b2718;color:#e
   font-size:11.5px;font-weight:700
 }
 html[data-theme="dark"] .scope-banner{border-color:#4b673c;background:#23371f;color:#d4ebb6}
-.scope-banner button{border:0;background:rgba(255,255,255,.55);border-radius:99px;padding:4px 9px;font-size:10.5px;font-weight:800;color:inherit}
-html[data-theme="dark"] .scope-banner button{background:rgba(0,0,0,.2)}
+.scope-banner button,.scope-banner a{border:0;background:rgba(255,255,255,.55);border-radius:99px;padding:4px 9px;font-size:10.5px;font-weight:800;color:inherit;text-decoration:none}
+html[data-theme="dark"] .scope-banner button,html[data-theme="dark"] .scope-banner a{background:rgba(0,0,0,.2)}
 /* ---------- Footer ---------- */
 .site-footer{max-width:var(--wrap);margin:0 auto;padding:26px 26px 46px}
 .footer-inner{
@@ -785,7 +787,7 @@ html[data-theme="dark"] .button-primary:hover{background:#d8fa8a}
       metaKey:'JSON key', metaUri:'URI', metaImage:'Image', metaLatest:'Latest entry', metaMs:'Known item time',
       dayKicker:'DAILY LOG', dayPlayback:'Playback', dayPlays:'Plays', dayTracks:'Tracks', dayArtists:'Artists',
       dayTopTracks:'What I played', dayRaw:'Original JSON for this day', exploreDay:'See all tracks from this day', noTracksDay:'No track entries for this day.',
-      scopeShowing:'Showing {date}', scopeClear:'Clear day', dismiss:'Dismiss',
+      scopeShowing:'Showing {date}', scopeOpen:'View day', scopeClear:'Clear day', dismiss:'Dismiss',
       explainKicker:'UNDERSTANDING THE DATA', explainTitle:'What do the numbers mean?', gotIt:'Got it',
       explainHtml:'<p><strong>Playback</strong> is the sum of the daily <code>playbackMs</code> values. A reported zero stays zero, even when the day has track entries.</p><p><strong>Plays</strong> are the sum of each track or episode’s <code>count</code>. Tracks, artists, and albums are grouped by their original JSON keys, not only by name.</p><p><strong>Time in log</strong> is the sum of the <code>ms</code> values stored on an item. It can differ from playback and is not used as a substitute for it.</p><p>The calendar shades each day relative to the busiest day in the selected range. Days with a reported zero stay pale; missing values are treated as unknown, not as zero.</p><p>“Last 7 days” and “Last 30 days” count back from the latest date in Max’s file, not from today.</p>',
       footerNote:'Made by Max, for friends who love music.', footerNumbers:'Numbers explained', footerData:'Data through {date}', footerDisclaimer:'Listening stats aren’t live and may not include the most recent plays.',
@@ -842,7 +844,7 @@ html[data-theme="dark"] .button-primary:hover{background:#d8fa8a}
       metaKey:'JSON-Schlüssel', metaUri:'URI', metaImage:'Bild', metaLatest:'Neuester Eintrag', metaMs:'Bekannte Eintragsdauer',
       dayKicker:'TAGESPROTOKOLL', dayPlayback:'Hörzeit', dayPlays:'Wiedergaben', dayTracks:'Titel', dayArtists:'Künstler',
       dayTopTracks:'Was ich gehört habe', dayRaw:'Original-JSON für diesen Tag', exploreDay:'Alle Titel dieses Tages ansehen', noTracksDay:'Keine Titel für diesen Tag.',
-      scopeShowing:'Daten für {date}', scopeClear:'Tag zurücksetzen', dismiss:'Ausblenden',
+      scopeShowing:'Daten für {date}', scopeOpen:'Tag ansehen', scopeClear:'Tag zurücksetzen', dismiss:'Ausblenden',
       explainKicker:'DIE DATEN VERSTEHEN', explainTitle:'Was bedeuten die Zahlen?', gotIt:'Verstanden',
       explainHtml:'<p><strong>Hörzeit</strong> ist die Summe der täglichen <code>playbackMs</code>-Werte. Eine gemeldete Null bleibt Null, auch wenn der Tag Titel enthält.</p><p><strong>Wiedergaben</strong> sind die Summe der <code>count</code>-Werte für Titel und Folgen. Titel, Künstler und Alben werden nach ihren ursprünglichen JSON-Schlüsseln gruppiert, nicht nur nach Namen.</p><p><strong>Zeit im Archiv</strong> ist die Summe der <code>ms</code>-Werte eines Eintrags. Sie kann von der Hörzeit abweichen und ersetzt sie nicht.</p><p>Der Kalender färbt jeden Tag relativ zum lautesten Tag im gewählten Zeitraum. Gemeldete Nullen bleiben blass; fehlende Werte gelten als unbekannt, nicht als Null.</p><p>„Letzte 7 Tage“ und „Letzte 30 Tage“ zählen rückwärts ab dem neuesten Datum in Max’ Datei, nicht ab heute.</p>',
       footerNote:'Von Max – für Freunde, die Musik lieben.', footerNumbers:'Zahlen erklärt', footerData:'Daten bis {date}', footerDisclaimer:'Die Hörstatistiken sind nicht live und enthalten möglicherweise nicht die neuesten Wiedergaben.',
@@ -1131,7 +1133,7 @@ html[data-theme="dark"] .button-primary:hover{background:#d8fa8a}
   }
   function scopeBanner() {
     if (!state.scope) return '';
-    return `<div class="scope-banner">${icon('calendar', 14)}<span>${trh('scopeShowing', { date: fmtLongDate(state.scope) })}</span><button type="button" data-action="clear-scope">${trh('scopeClear')}</button></div>`;
+    return `<div class="scope-banner">${icon('calendar', 14)}<span>${trh('scopeShowing', { date: fmtLongDate(state.scope) })}</span><a href="#/day/${state.scope}">${trh('scopeOpen')}</a><button type="button" data-action="clear-scope">${trh('scopeClear')}</button></div>`;
   }
   function sectionHead(title, sub, link = '') {
     return `<div class="section-head"><div class="section-titles"><h2 class="section-title">${esc(title)}</h2>${sub ? `<p class="section-sub">${esc(sub)}</p>` : ''}</div>${link || ''}</div>`;
@@ -1165,7 +1167,8 @@ html[data-theme="dark"] .button-primary:hover{background:#d8fa8a}
       }
       return `<div class="month"><div class="month-name">${esc(fmtMonth(month.key))}</div><div class="month-grid" aria-label="${esc(fmtMonth(month.key))}">${weekdays().map(day => `<span class="month-weekday" aria-hidden="true">${esc(day)}</span>`).join('')}${cells}</div></div>`;
     }).join('');
-    return `<section class="panel calendar-panel"><div class="calendar-head"><div><h3 class="calendar-title">${trh('shapeTitle')}</h3><p class="calendar-sub">${trh(state.range === 'all' && !state.scope ? 'shapeSub' : 'shapeSubRange')}</p></div>${max ? `<div class="legend" aria-hidden="true"><span>${trh('legendLess')}</span><i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i><span>${trh('legendMore')}</span></div>` : ''}</div><div class="months">${months}</div></section>`;
+    const legend = max ? `<div class="legend" aria-hidden="true"><span>${trh('legendLess')}</span><i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i><span>${trh('legendMore')}</span></div>` : '';
+    return `<section class="panel calendar-panel">${legend ? `<div class="calendar-head">${legend}</div>` : ''}<div class="months">${months}</div></section>`;
   }
 
   function highlightsPanel(derived) {
