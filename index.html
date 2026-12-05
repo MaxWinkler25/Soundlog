@@ -237,13 +237,13 @@ button.day-cell{cursor:pointer}
 button.day-cell:hover{transform:scale(1.13);box-shadow:0 3px 10px -4px rgba(20,50,25,.6);position:relative;z-index:2}
 .day-cell[data-level="1"]{background:var(--cal-1);color:#36451f}
 .day-cell[data-level="2"]{background:var(--cal-2);color:#2c3d18}
-.day-cell[data-level="3"]{background:var(--cal-3);color:#f7fbe9}
+.day-cell[data-level="3"]{background:var(--cal-3);color:#26360f}
 .day-cell[data-level="4"]{background:var(--cal-4);color:#f7fbe9}
 html[data-theme="dark"] .day-cell{color:#b9cbb4}
 html[data-theme="dark"] .day-cell[data-level="3"],html[data-theme="dark"] .day-cell[data-level="4"]{color:#10200f}
 .day-pad{aspect-ratio:1}
 .day-cell.is-out{background:transparent;color:var(--faint);opacity:.32}
-.day-cell.is-quiet{background:var(--cal-0);color:var(--faint)}
+.day-cell.is-quiet{background:var(--cal-0);color:var(--muted)}
 .day-cell.is-latest{box-shadow:inset 0 0 0 2px var(--forest)}
 html[data-theme="dark"] .day-cell.is-latest{box-shadow:inset 0 0 0 2px var(--lime)}
 /* ---------- Highlights ---------- */
@@ -1012,7 +1012,7 @@ body.story-open{overflow:hidden}
   }
 
   function dur(ms, { seconds = true } = {}) {
-    const n = positiveOrNull(ms);
+    const n = posNumber(ms);
     if (n === null) return tr('unknown');
     if (!n) return '0m';
     let s = Math.round(n / 1000);
@@ -1023,10 +1023,6 @@ body.story-open{overflow:hidden}
     if (h) return m ? `${h}h ${m}m` : `${h}h`;
     if (m) return seconds && s ? `${m}m ${s}s` : `${m}m`;
     return `${s}s`;
-  }
-  function positiveOrNull(value) {
-    if (typeof value === 'number' && Number.isFinite(value) && value >= 0) return value;
-    return null;
   }
   function exactMs(value) {
     const n = rawNumber(value);
@@ -1104,7 +1100,7 @@ body.story-open{overflow:hidden}
         if (!isObj(entry)) continue;
         let item = map.get(key);
         if (!item) {
-          item = { key, type, name: '', artist: '', album: '', imageUrl: '', uri: undefined, count: 0, countKnown: 0, unknownCounts: 0, ms: 0, knownMs: 0, unknownMs: 0, days: [], occurrences: [], latest: entry, lastDate: date, firstDate: date };
+          item = { key, type, name: '', artist: '', album: '', imageUrl: '', uri: undefined, count: 0, countKnown: 0, unknownCounts: 0, ms: 0, knownMs: 0, unknownMs: 0, days: [], occurrences: [], latest: entry, lastDate: date };
           map.set(key, item);
         }
         for (const field of ['name', 'artist', 'album', 'imageUrl']) {
@@ -1132,7 +1128,6 @@ body.story-open{overflow:hidden}
       records, days, tracks, artists, albums,
       playback: playbackValues.reduce((sum, value) => sum + (value === null ? 0 : value), 0),
       playbackKnown: playbackValues.filter(value => value !== null).length,
-      playbackUnknown: playbackValues.filter(value => value === null).length,
       plays: tracks.reduce((sum, item) => sum + item.count, 0),
       playsUnknown: tracks.reduce((sum, item) => sum + item.unknownCounts, 0)
     };
@@ -1178,10 +1173,10 @@ body.story-open{overflow:hidden}
 
   const titles = { overview: 'overview', tracks: 'tracks', artists: 'artists', albums: 'albums', history: 'history' };
   const viewKeys = {
-    tracks: ['viewTracksTitle', 'viewTracksDesc', 'tracksTitle', 'tracksSection'],
-    artists: ['viewArtistsTitle', 'viewArtistsDesc', 'artistsTitle', 'artistsSection'],
-    albums: ['viewAlbumsTitle', 'viewAlbumsDesc', 'albumsTitle', 'albumsSection'],
-    history: ['viewHistoryTitle', 'viewHistoryDesc', 'historyTitle', 'historySection']
+    tracks: ['viewTracksTitle', 'viewTracksDesc'],
+    artists: ['viewArtistsTitle', 'viewArtistsDesc'],
+    albums: ['viewAlbumsTitle', 'viewAlbumsDesc'],
+    history: ['viewHistoryTitle', 'viewHistoryDesc']
   };
   function viewTitle(view) {
     if (view === 'overview') return tr('pageTitle');
@@ -1621,7 +1616,7 @@ body.story-open{overflow:hidden}
   /* ---------- WIP-only: preview gate and story ---------- */
   /* @wip-start */
   function setBackgroundInert(inert) {
-    for (const element of document.querySelectorAll('.site-header, #main-content, .site-footer')) element.inert = inert;
+    for (const element of document.querySelectorAll('.skip-link, .site-header, #main-content, .site-footer')) element.inert = inert;
   }
   function previewGate() {
     try { if (sessionStorage.getItem(WIP_SESSION_KEY) === '1') return Promise.resolve(true); } catch (_) {}
@@ -1773,7 +1768,8 @@ body.story-open{overflow:hidden}
       host.setAttribute('aria-label', tr('navStory'));
       document.body.appendChild(host);
     }
-    if (!host.innerHTML || !storyBuilt.length) host.innerHTML = buildStory();
+    // Rebuild each time so a language or data change is reflected in the slides.
+    host.innerHTML = buildStory();
     host.hidden = false;
     document.body.classList.add('story-open');
     if (!storyOpen) lastFocus = document.activeElement;
@@ -1901,6 +1897,7 @@ body.story-open{overflow:hidden}
     const route = parseRoute();
     if (!route) return;
     if (route.invalid) history.replaceState(null, '', viewHash(route.view));
+    if (!IS_WIP && location.hash === '#/story') history.replaceState(null, '', '#/');
     /* @wip-start */
     if (route.story) { openStory(); return; }
     closeStory(false);
