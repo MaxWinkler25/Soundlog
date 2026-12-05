@@ -187,7 +187,7 @@ html[data-theme="dark"] .collage a{border-color:#203025;background:linear-gradie
 .split>*{min-width:0}
 /* ---------- Calendar ---------- */
 .calendar-panel{padding:22px 24px 18px}
-.calendar-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+.calendar-head{display:flex;align-items:center;justify-content:flex-end;gap:16px;margin-bottom:18px}
 .calendar-title{font-family:var(--serif);font-style:italic;font-weight:400;font-size:22px;letter-spacing:-.35px;line-height:1.15}
 .calendar-sub{margin-top:4px;color:var(--muted);font-size:11.5px}
 .legend{display:flex;align-items:center;gap:6px;flex:none;color:var(--faint);font-size:9.5px;font-weight:700}
@@ -212,7 +212,9 @@ button.day-cell:hover{transform:scale(1.13);box-shadow:0 3px 10px -4px rgba(20,5
 .day-cell[data-level="3"]{background:var(--cal-3);color:#26360f}
 .day-cell[data-level="4"]{background:var(--cal-4);color:#f7fbe9}
 html[data-theme="dark"] .day-cell{color:#b9cbb4}
-html[data-theme="dark"] .day-cell[data-level="3"],html[data-theme="dark"] .day-cell[data-level="4"]{color:#10200f}
+html[data-theme="dark"] .day-cell[data-level="2"]{color:#dcebd6}
+html[data-theme="dark"] .day-cell[data-level="3"]{color:#081408}
+html[data-theme="dark"] .day-cell[data-level="4"]{color:#10200f}
 .day-pad{aspect-ratio:1}
 .day-cell.is-out{background:transparent;color:var(--faint);opacity:.32}
 .day-cell.is-quiet{background:var(--cal-0);color:var(--muted)}
@@ -306,7 +308,7 @@ html[data-theme="dark"] .day-card.is-latest{border-color:#4c6b3d;background:line
   display:flex;align-items:center;gap:9px;flex:1 1 300px;max-width:390px;height:40px;padding:0 12px;
   border:1px solid var(--line-strong);border-radius:10px;background:var(--card);color:var(--faint)
 }
-.search:focus-within{outline:3px solid #8ab84a;outline-offset:2px}
+.search:focus-within{outline:3px solid var(--green);outline-offset:2px}
 .search input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font-size:12.5px;outline:0}
 .search input::placeholder{color:var(--faint)}
 .tool-sort{display:flex;align-items:center;gap:8px;margin-left:auto}
@@ -417,8 +419,8 @@ html[data-theme="dark"] .banner{border-color:#5a4d2a;background:#2b2718;color:#e
   font-size:11.5px;font-weight:700
 }
 html[data-theme="dark"] .scope-banner{border-color:#4b673c;background:#23371f;color:#d4ebb6}
-.scope-banner button{border:0;background:rgba(255,255,255,.55);border-radius:99px;padding:4px 9px;font-size:10.5px;font-weight:800;color:inherit}
-html[data-theme="dark"] .scope-banner button{background:rgba(0,0,0,.2)}
+.scope-banner button,.scope-banner a{border:0;background:rgba(255,255,255,.55);border-radius:99px;padding:4px 9px;font-size:10.5px;font-weight:800;color:inherit;text-decoration:none}
+html[data-theme="dark"] .scope-banner button,html[data-theme="dark"] .scope-banner a{background:rgba(0,0,0,.2)}
 /* ---------- Footer ---------- */
 .site-footer{max-width:var(--wrap);margin:0 auto;padding:26px 26px 46px}
 .footer-inner{
