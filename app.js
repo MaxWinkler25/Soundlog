@@ -221,7 +221,7 @@
   }
 
   function dur(ms, { seconds = true } = {}) {
-    const n = positiveOrNull(ms);
+    const n = posNumber(ms);
     if (n === null) return tr('unknown');
     if (!n) return '0m';
     let s = Math.round(n / 1000);
@@ -232,10 +232,6 @@
     if (h) return m ? `${h}h ${m}m` : `${h}h`;
     if (m) return seconds && s ? `${m}m ${s}s` : `${m}m`;
     return `${s}s`;
-  }
-  function positiveOrNull(value) {
-    if (typeof value === 'number' && Number.isFinite(value) && value >= 0) return value;
-    return null;
   }
   function exactMs(value) {
     const n = rawNumber(value);
@@ -313,7 +309,7 @@
         if (!isObj(entry)) continue;
         let item = map.get(key);
         if (!item) {
-          item = { key, type, name: '', artist: '', album: '', imageUrl: '', uri: undefined, count: 0, countKnown: 0, unknownCounts: 0, ms: 0, knownMs: 0, unknownMs: 0, days: [], occurrences: [], latest: entry, lastDate: date, firstDate: date };
+          item = { key, type, name: '', artist: '', album: '', imageUrl: '', uri: undefined, count: 0, countKnown: 0, unknownCounts: 0, ms: 0, knownMs: 0, unknownMs: 0, days: [], occurrences: [], latest: entry, lastDate: date };
           map.set(key, item);
         }
         for (const field of ['name', 'artist', 'album', 'imageUrl']) {
@@ -341,7 +337,6 @@
       records, days, tracks, artists, albums,
       playback: playbackValues.reduce((sum, value) => sum + (value === null ? 0 : value), 0),
       playbackKnown: playbackValues.filter(value => value !== null).length,
-      playbackUnknown: playbackValues.filter(value => value === null).length,
       plays: tracks.reduce((sum, item) => sum + item.count, 0),
       playsUnknown: tracks.reduce((sum, item) => sum + item.unknownCounts, 0)
     };
@@ -387,10 +382,10 @@
 
   const titles = { overview: 'overview', tracks: 'tracks', artists: 'artists', albums: 'albums', history: 'history' };
   const viewKeys = {
-    tracks: ['viewTracksTitle', 'viewTracksDesc', 'tracksTitle', 'tracksSection'],
-    artists: ['viewArtistsTitle', 'viewArtistsDesc', 'artistsTitle', 'artistsSection'],
-    albums: ['viewAlbumsTitle', 'viewAlbumsDesc', 'albumsTitle', 'albumsSection'],
-    history: ['viewHistoryTitle', 'viewHistoryDesc', 'historyTitle', 'historySection']
+    tracks: ['viewTracksTitle', 'viewTracksDesc'],
+    artists: ['viewArtistsTitle', 'viewArtistsDesc'],
+    albums: ['viewAlbumsTitle', 'viewAlbumsDesc'],
+    history: ['viewHistoryTitle', 'viewHistoryDesc']
   };
   function viewTitle(view) {
     if (view === 'overview') return tr('pageTitle');
@@ -917,6 +912,7 @@
     const route = parseRoute();
     if (!route) return;
     if (route.invalid) history.replaceState(null, '', viewHash(route.view));
+    if (!IS_WIP && location.hash === '#/story') history.replaceState(null, '', '#/');
     const changed = state.view !== route.view;
     if (changed) {
       state.view = route.view;
